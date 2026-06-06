@@ -4,56 +4,56 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddRateLimiter(options =>
-{
-    // 1️ Fixed Window
-    options.AddFixedWindowLimiter("fixed", opt =>
-    {
-        opt.PermitLimit = 5; // max requests
-        opt.Window = TimeSpan.FromSeconds(10); // time window
-        opt.QueueLimit = 0; // wait queue
-    });
+//builder.Services.AddRateLimiter(options =>
+//{
+//    // 1️ Fixed Window
+//    options.AddFixedWindowLimiter("fixed", opt =>
+//    {
+//        opt.PermitLimit = 5; // max requests
+//        opt.Window = TimeSpan.FromSeconds(10); // time window
+//        opt.QueueLimit = 0; // wait queue
+//    });
 
-    // 2️ Token Bucket
-    //options.AddTokenBucketLimiter("token", opt =>
-    //{
-    //    opt.TokenLimit = 5; // bucket size
-    //    opt.TokensPerPeriod = 1; // refill rate
-    //    opt.ReplenishmentPeriod = TimeSpan.FromSeconds(1);
-    //});
+//    // 2️ Token Bucket
+//    //options.AddTokenBucketLimiter("token", opt =>
+//    //{
+//    //    opt.TokenLimit = 5; // bucket size
+//    //    opt.TokensPerPeriod = 1; // refill rate
+//    //    opt.ReplenishmentPeriod = TimeSpan.FromSeconds(1);
+//    //});
 
-    options.AddPolicy("token-policy", context =>
-    {
-        var clientId = context.Request.Headers["ClientId"].FirstOrDefault() ?? "anon";
+//    options.AddPolicy("token-policy", context =>
+//    {
+//        var clientId = context.Request.Headers["ClientId"].FirstOrDefault() ?? "anon";
 
-        return RateLimitPartition.GetTokenBucketLimiter(clientId, _ =>
-            new TokenBucketRateLimiterOptions
-            {
-                TokenLimit = 5,
-                TokensPerPeriod = 1,
-                ReplenishmentPeriod = TimeSpan.FromSeconds(1),
-                QueueLimit = 2,
-                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                AutoReplenishment = true
-            });
-    });
+//        return RateLimitPartition.GetTokenBucketLimiter(clientId, _ =>
+//            new TokenBucketRateLimiterOptions
+//            {
+//                TokenLimit = 5,
+//                TokensPerPeriod = 1,
+//                ReplenishmentPeriod = TimeSpan.FromSeconds(1),
+//                QueueLimit = 2,
+//                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+//                AutoReplenishment = true
+//            });
+//    });
 
-    // 3️ Concurrency
-    options.AddConcurrencyLimiter("concurrent", opt =>
-    {
-        opt.PermitLimit = 2; // max parallel requests
-        opt.QueueLimit = 2;
-    });
+//    // 3️ Concurrency
+//    options.AddConcurrencyLimiter("concurrent", opt =>
+//    {
+//        opt.PermitLimit = 2; // max parallel requests
+//        opt.QueueLimit = 2;
+//    });
 
-    options.OnRejected = async (context, token) =>
-    {
-        context.HttpContext.Response.StatusCode = 429;
+//    options.OnRejected = async (context, token) =>
+//    {
+//        context.HttpContext.Response.StatusCode = 429;
 
-        await context.HttpContext.Response.WriteAsync(
-            "Too many requests. Please try again later.",
-            token);
-    };
-});
+//        await context.HttpContext.Response.WriteAsync(
+//            "Too many requests. Please try again later.",
+//            token);
+//    };
+//});
 
 
 
